@@ -460,11 +460,9 @@ document.getElementById('imageModalInsert').addEventListener('click', (e) => {
 
   let img_width = document.querySelector('#insertImageDlg input[name="image_width"]:checked').value;
   let img_align = document.querySelector('#insertImageDlg input[name="image_align"]:checked').value;
-  const img_descript = document.getElementById('img_descript').value.trim();
   const isBrd = document.querySelector('#image_border').checked;
 
   let st = 'display:inline-block;';
-  if(img_width == 'lines' && img_descript != '') img_width = '100%';
   if(img_width == '100%') {
     st += 'width: 100%; margin:0;';
     img_align = 'none';
@@ -481,26 +479,70 @@ document.getElementById('imageModalInsert').addEventListener('click', (e) => {
   restoreSelection();
   editorElement.focus();
 
-if(document.getElementById('title_inside').checked) {
-  const t = `<table style="${st}"><tr><td style="display: grid;overflow: hidden;">
-  <img style="grid-area: 1 / 1; width:100%;display:block;" src="${srcImg.src}"/>
-  <img style="grid-area: 1 / 1; width:100%; transform: scaleX(1.06); filter: blur(6px); clip-path: inset(calc(100% - 2em) 0 0 0);" src="${srcImg.src}"/>
-  <p style="grid-area: 1 / 1; height:2em; background-color:rgb(255,255,255,.2); border-top:1px solid rgb(255,255,255,.4); align-self: end;text-align:center; line-height:2em; z-index:101;">${img_descript}</p>
-  </td></tr></table>`;
-  document.execCommand('insertHTML', false, t);
-  return;
+
+const filter = document.querySelector('#insertImageDlg input[name="img_filter"]:checked').value;
+let algn = '', brd = '', t, tb, im;
+if(img_width != '100%') {
+  if(img_align == 'left') algn = 'margin-right:.8em; float:left;';
+  else if(img_align == 'right') algn = 'margin-left:.8em; float:right;';
 }
-  if(img_descript == '') {
-    const t = `<img src="${srcImg.src}" style="${st}"/>`;
-    document.execCommand('insertHTML', false, t);
-  }
-  else {
-    const s = `style="font-size:.9em;line-height:1;text-align:${img_align == 'none'?'center':img_align};${isBrd?'padding: 4px;':''}"`;
-    const t = `<table style="${st}"><tr><td>
-    <img src="${srcImg.src}" style="width:100%;height:auto;display:block;margin:0;"/>
-    </td></tr><tr><td ${s}>${img_descript}</td></tr></table>`;
-    document.execCommand('insertHTML', false, t);
-  }
+if(img_width == 'lines') {
+  tb = 'width: auto;';
+  im = `height: calc(${document.getElementById('byLines').value}lh - 2px); width:auto;`;
+}
+else {
+  tb = `width: ${img_width};`;
+  im = 'width:100%;'
+}
+if(document.querySelector('#image_border').checked) brd = 'border:.8px solid #888;';
+
+switch(document.querySelector('#insertImageDlg input[name="img_format"]:checked').value) {
+
+case 'none':
+  t = `<img src="${srcImg.src}" style="${img_width == 'lines'?im:tb}${algn}${brd}${filter}display:block;"/>`;
+  break;
+
+case 'dock':
+  if(img_width == 'lines') im = `height: calc(${document.getElementById('byLines').value*1 - 1}lh - 2px); width:auto;`;
+  const s = `style="display:flex;align-items: flex-end;justify-content: ${img_align == 'none'?'center':img_align};${isBrd?'padding: 0 4px;':''}"`;
+  t = `<table style="${tb}${algn}${brd}"><tr><td>
+  <img src="${srcImg.src}" style="${im}${filter}display:block;"/>
+  </td></tr><tr><td ${s}>...</td></tr></table>`;
+  break;
+
+case 'Transp':
+  t = `<table style="${tb}${algn}${brd}">
+  <tr><td style="display: grid;">
+  <img style="grid-area: 1 / 1;${im}${filter}display:block;" src="${srcImg.src}"/>
+  <p style="grid-area: 1 / 1; height:2em; background-color:rgb(0,0,0,.3); color:#fff; align-self: end;text-align:center; line-height:2em; z-index:99;">...</p>
+  </td></tr></table>`;
+  break;
+
+case 'Grayscale':
+  if(img_width == 'lines') im = `height: calc(${document.getElementById('byLines').value*1 - 1}lh - 2px - 1.2em); width:auto;`;
+  t = `<table style="${tb}${algn}${brd}"><tr><td style="display: grid; border:.8px solid #ccc;padding:.6em .6em 0 .6em;">
+  <img style="grid-area: 1 / 1;${im}${filter}display:block;margin-bottom:1.1lh;" src="${srcImg.src}"/>
+  <p style="grid-area: 1 / 1;display:flex;align-items: flex-end;justify-content: center;z-index:99;">...</p>
+  </td></tr></table>`;
+  break;
+
+case 'Sepia':
+  t = `<table style="${tb}${algn}${brd}"><tr><td style="display: grid;overflow: hidden;">
+  <img style="grid-area: 1 / 1;${im}${filter}" src="${srcImg.src}"/>
+  <p style="grid-area: 1 / 1; background: radial-gradient(ellipse closest-side,transparent 0%,transparent 50%,white 100%); display:flex;align-items: flex-end;justify-content: center;z-index:99;">...</p>
+  </td></tr></table>`;
+  break;
+
+case 'Blur':
+  const f = filter == '' ? 'filter:blur(6px);': filter.slice(0, -1) + " blur(6px);";
+  t = `<table style="${tb}${algn}${brd}"><tr><td style="display: grid;overflow: hidden;">
+  <img style="grid-area: 1 / 1; ${im}${filter}display:block;" src="${srcImg.src}"/>
+  <img style="grid-area: 1 / 1; ${im}${f}transform: scaleX(1.06);clip-path: inset(calc(100% - 2em) 0 0 0);" src="${srcImg.src}"/>
+  <p style="grid-area: 1 / 1; height:2em; background-color:rgb(255,255,255,.2); border-top:1px solid rgb(255,255,255,.4); align-self: end;text-align:center; line-height:2em; z-index:99;">...</p>
+  </td></tr></table>`;
+  break;
+}
+document.execCommand('insertHTML', false, t);
 });
 
 document.querySelector('#fileInput').addEventListener('change', (event) => {
@@ -510,8 +552,6 @@ document.querySelector('#fileInput').addEventListener('change', (event) => {
   reader.onload = (e) => {
     const base64File = e.target.result;
     document.getElementById('placeHolder').style.display = "none";
-    const desc = document.getElementById('img_descript');
-    desc.style.display = "block"; desc.focus();
     document.getElementById('previewImage').src = base64File;
   };
   reader.readAsDataURL(file);

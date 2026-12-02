@@ -416,6 +416,21 @@ document.getElementById('tableModalInsert').addEventListener('click', (e) => {
     document.execCommand('insertHTML', false, t + '</table><br>');
     return;
   }
+
+  if(val == 'toc') {
+    closeDlg(e.target);
+    restoreSelection();
+    let t = '<table style="width:100%">';
+    for(let i=0; i<4; i++)
+      t += `<tr><td><p style="display: flex;align-items: baseline; gap:.3em;">
+        <span>${i+1}. Title of the Chapter</span>
+        <span style="flex: 1; border-bottom:1px dashed #888;"></span>
+        <span>${i+1}</span></p></td></tr>`;
+      t += '</table>';
+    editorElement.focus();
+    document.execCommand('insertHTML', false, t);
+    return;
+  }
 });
 
 document.querySelector('#ribbon').addEventListener('click', () => {
@@ -521,8 +536,8 @@ case 'Transp':
 
 case 'Grayscale':
   if(img_width == 'lines') im = `height: calc(${document.getElementById('byLines').value*1 - 1}lh - 2px - 1.2em); width:auto;`;
-  t = `<table style="${tb}${algn}${brd}"><tr><td style="display: grid; border:.8px solid #ccc;padding:.6em .6em 0 .6em;">
-  <img style="grid-area: 1 / 1;${im}${filter}display:block;margin-bottom:1.1lh;${rnd}" src="${srcImg.src}"/>
+  t = `<table style="${tb}${algn}"><tr><td style="display: grid; border:.8px solid #ccc;padding:.6em .6em 0 .6em;">
+  <img style="grid-area: 1 / 1;${im}${filter}display:block;margin-bottom:1.1lh;${rnd}${brd}" src="${srcImg.src}"/>
   <p style="grid-area: 1 / 1;display:flex;align-items: flex-end;justify-content: center;z-index:99;">...</p>
   </td></tr></table>`;
   break;

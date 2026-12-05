@@ -190,7 +190,7 @@ document.querySelector('#address').addEventListener('click', () => {
   document.execCommand('insertHTML', false, t);
 });
 document.querySelector('#inlineIcon').addEventListener('click', async () => {
-  const inp = await showPrompt('Ex: ink_pen, check_circle, search, etc.<br>or ex: ink_pen 3 (lines height)<br>or SVG or HTML code:<br>', 'ink_pen');
+  const inp = await showPrompt('Ex: ink_pen, check_circle, search, info, help, etc.<br>or ex: ink_pen 3 (lines height)<br>or SVG or HTML code:<br>', 'ink_pen');
   if(!inp || inp.trim() == '') return;
   if(inp.charAt(0) == '<') {
     editorElement.focus();
@@ -200,12 +200,12 @@ document.querySelector('#inlineIcon').addEventListener('click', async () => {
   const parts = inp.split(' ');
   if(parts.length < 2) {
       editorElement.focus();
-      document.execCommand('insertHTML', false, `<span class="material-symbols-outlined" style="font-size: 1em;">${inp}</span> `);
+      document.execCommand('insertHTML', false, `<i><span class="material-symbols-outlined" style="font-size: 1em;">${inp}</span></i>`);
       return;
   }
   let x = parseInt(parts[1], 10); if(isNaN(x)) return;
   editorElement.focus();
-  document.execCommand('insertHTML', false, `<span class="material-symbols-outlined" style="font-size: ${x}lh; line-height:1; float: left; margin-right: 10px;">${parts[0]}</span><p></p>`);
+  document.execCommand('insertHTML', false, `<span class="material-symbols-outlined" style="font-size: ${x}lh; line-height:1; float: left;">${parts[0]}</span><p></p>`);
 });
 document.querySelector('#createLink').addEventListener('click', async () => {
   const selection = window.getSelection();
@@ -553,8 +553,8 @@ case 'Blur':
   const f = filter == '' ? 'filter:blur(6px);': filter.slice(0, -1) + " blur(6px);";
   t = `<table style="${tb}${algn}${brd}"><tr><td style="display: grid;overflow: hidden;">
   <img style="grid-area: 1 / 1; ${im}${filter}display:block;" src="${srcImg.src}"/>
-  <img style="grid-area: 1 / 1; ${im}${f}transform: scaleX(1.06);clip-path: inset(calc(100% - 2em) 0 0 0);" src="${srcImg.src}"/>
-  <p style="grid-area: 1 / 1; height:2em; background-color:rgb(255,255,255,.2); border-top:1px solid rgb(255,255,255,.4); align-self: end;text-align:center; line-height:2em; z-index:99;">...</p>
+  <img style="grid-area: 1 / 1; ${im}${f}transform: scaleX(1.06);clip-path: inset(calc(100% - 2.2em) 0 0 0);" src="${srcImg.src}"/>
+  <p style="grid-area: 1 / 1; height:2.2em; background-color:rgb(255,255,255,.2); border-top:1px solid rgb(255,255,255,.4); align-self: end;text-align:center; line-height:2.2em; z-index:99;">...</p>
   </td></tr></table>`;
   break;
 }

@@ -530,7 +530,7 @@ case 'Transp':
   t = `<table style="${tb}${algn}${brd}">
   <tr><td style="display: grid;">
   <img style="grid-area: 1 / 1;${im}${filter}display:block;${rnd}" src="${srcImg.src}"/>
-  <p style="grid-area: 1 / 1; height:2em; background-color:rgb(0,0,0,.3); color:#fff; align-self: end;text-align:center; line-height:2em; z-index:99;border-radius:0 0 .5em .5em">...</p>
+  <p style="grid-area: 1 / 1; height:2em; background-color:rgb(0,0,0,.3); color:#fff; align-self: end;text-align:center; line-height:2em; z-index:99;${rnd == '' ? '' : 'border-radius:0 0 .5em .5em;'}">...</p>
   </td></tr></table>`;
   break;
 

@@ -29,7 +29,6 @@ document.querySelectorAll('[data-sel]').forEach(button => {
 });
 
 document.getElementById('printPdf').addEventListener('click', async () => {
-  const editorElement = document.getElementById('editor');
 
   const html = editorElement.innerHTML;
   let output = document.getElementById('paged-output-container');
@@ -56,7 +55,7 @@ document.querySelector('#titlu').addEventListener('click', () => {
         <td style="padding: 0 0 .6em 1em; width: 1%; white-space: nowrap;">${getAddress('to')}</td>
     </tr>
     <tr>
-        <td colspan="2" style="border: .8px solid #000; padding: .6em 0; text-align: center;">The description of the subject-matter<br>to be brought to the attention.</td>
+        <td colspan="2" style="border: .8px solid #000; border-radius:6px; padding: .6em 0; text-align: center;">The description of the subject-matter<br>to be brought to the attention.</td>
     </tr>
   </table><br>`;
   editorElement.focus();
@@ -336,11 +335,19 @@ document.getElementById('tableModalInsert').addEventListener('click', (e) => {
   if(val.startsWith('listDash')) {
     closeDlg(e.target);
     restoreSelection();
-    const brd = (val == 'listDash') ? true : false;
+    let padLeft = 'padding:0 1em 1em 0;', padRight;
+    if(val == 'listDash') padRight = 'padding:0 0 1em 1em;border-left:.8px solid #000;';
+    else padRight = 'padding:0 0 1em 0;';
+
     let t = '<table>';
     for(let r = 0; r < rows; r++) {
-        t += `<tr><td style="width:2em;${ brd ? 'padding:0 1em 1em 0;border-right:.8px solid #000;' : 'padding:0 1em 1em 0;' }">&ndash;</td>
-        <td style="width:100%;padding:${brd ? '0 0 1em 1em':'0 0 1em 0'};">${lines?lines[r]:'...'}</td></tr>`;
+        if(r == rows-1) {
+          if(val == 'listDash') padRight = padRight.replace('1em 1em;', '0 1em;');
+          else padRight = padRight.replace('1em 0;', '0 0;');
+          padLeft = 'padding:0 1em 0 0;';
+        }
+        t += `<tr><td style="width:2em;${padLeft}">&ndash;</td>
+        <td style="width:100%;${padRight}">${lines?lines[r]:'...'}</td></tr>`;
     }
     editorElement.focus();
     document.execCommand('insertHTML', false, t + '</table><br>');
@@ -793,5 +800,34 @@ function notif(poz, txt, tmp = 400) {
   document.body.append(d);
   setTimeout(()=>{ d.remove() }, tmp);
 }
+
+editorElement.addEventListener('paste', (event) => {
+  event.preventDefault();
+  const text = event.clipboardData?.getData('text/plain');
+  if (!text) return;
+  const selection = window.getSelection();
+  if (!selection || selection.rangeCount === 0) return;
+  const range = selection.getRangeAt(0);
+  range.deleteContents();
+
+  const fragment = document.createDocumentFragment();
+  const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0);
+
+  lines.forEach((line, index) => {
+    if (index > 0) fragment.appendChild(document.createElement('br'));
+    fragment.appendChild(document.createTextNode(line));
+  });
+  const lastNode = fragment.lastChild;
+  range.insertNode(fragment);
+
+  if (lastNode) {
+    range.setStartAfter(lastNode);
+    range.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+});
+
+
 
 editorElement.focus();

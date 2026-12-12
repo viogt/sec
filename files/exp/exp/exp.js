@@ -235,57 +235,44 @@ document.getElementById('insertTable') .addEventListener('click', () => {
   else document.getElementById('insertTableDlg').showModal();
 });
 
-function reNum(tbl) {
-  if(!tbl.hasAttribute('renewable')) return;
-  const rgx = />(.)<\/div>/;
-  const lttr = tbl.rows[0].cells[0].innerHTML.match(rgx);
-  let tip = -1;
-  if(lttr) tip = lttr[0].charCodeAt(1); else { console.log('Letter ERROR'); return; }
-  if(tip >= 48 && tip <= 57) tip = 0;
-  else if(tip >= 65 && tip <= 90) tip = 1;
-  else if(tip >= 97 && tip <= 122) tip = 2;
-  if(tip == -1) { console.log('LETTER ERROR'); return; }
-  let iCnt = 0;
-  for (const r of tbl.rows) {
-    let clc = (tip == 0) ? (iCnt+1) : String.fromCharCode(iCnt + ((tip == 1) ? 65 : 97));
-    r.cells[0].innerHTML = r.cells[0].innerHTML.replace(rgx, (match, cnt) => {
-      return `>${clc}</div>`;
-    });
-    iCnt++;
-  }
-}
-
-function makeBrd(Tbl, flag) {
-  const rs = Tbl.rows.length, cs = Tbl.rows[0].cells.length;
-  let st, ln = flag ? 'border-top: .8px solid #000;' : '';
-  for(let i = 0; i < rs; i++) {
-    for(let c = 0; c < cs; c++) {
-      let t = '.5em', r = t, b = t, l = t;
-      let brd = ln;
-      if(c == 0) l=0; else if(c == cs-1) r=0;
-      if(i == 0) { brd=''; t=0; }
-      else if(i == rs-1) b=0;
-      st = Tbl.rows[i].cells[c].style;
-      st.cssText = `width: ${st.width}; padding: ${t} ${r} ${b} ${l}; ${brd}`;
-    }
-  }
-}
-
 function modTable(elm, flag) {
+
+  function reNum(tbl) {
+    const rgx = />(.)<\/div>/;
+    const lttr = tbl.rows[0].cells[0].innerHTML.match(rgx);
+    let tip = -1;
+    if(lttr) tip = lttr[0].charCodeAt(1); else { console.log('Letter ERROR'); return; }
+    if(tip >= 48 && tip <= 57) tip = 0;
+    else if(tip >= 65 && tip <= 90) tip = 1;
+    else if(tip >= 97 && tip <= 122) tip = 2;
+    if(tip == -1) { console.log('LETTER ERROR'); return; }
+    let iCnt = 0;
+    for (const r of tbl.rows) {
+      let clc = (tip == 0) ? (iCnt+1) : String.fromCharCode(iCnt + ((tip == 1) ? 65 : 97));
+      r.cells[0].innerHTML = r.cells[0].innerHTML.replace(rgx, (match, cnt) => {
+        return `>${clc}</div>`;
+      });
+      iCnt++;
+    }
+  }  
+
   closeDlg(elm);
-  const T = tableElement.closest('table'), par = tableElement.parentNode;
+  const T = tableElement.closest('table'), reNew = T.hasAttribute('renewable'),
+    cols = tableElement.cells.length, par = tableElement.parentNode;
   const clone = tableElement.cloneNode(true);
+  if(reNew) clone.cells[1].textContent = '...';
+  else for(let c = 0; c < cols; c++) clone.cells[c].textContent = '...';
   switch(flag) {
-    case 0: tableElement.before(clone); reNum(T); return;
-    case 1: tableElement.after(clone); reNum(T); return;
-    case 2: if(T.rows.length < 2) T.remove(); else { tableElement.remove(); reNum(T); } return;
+    case 0: tableElement.before(clone); if(reNew) reNum(T); return;
+    case 1: tableElement.after(clone); if(reNew) reNum(T); return;
+    case 2: if(T.rows.length < 2) T.remove(); else { tableElement.remove(); if(reNew) reNum(T); } return;
     case 3: T.remove(); return;
-    case 4: makeBrd(T, true); return;
-    case 5: makeBrd(T, false); return;
+    case 4: T.classList.toggle('brdTbl'); return;
+    case 5: T.classList.toggle('brdTbl'); return;
     case 6: const prevRow = tableElement.previousElementSibling;
-            if(prevRow) { par.insertBefore(tableElement, prevRow); reNum(T); } return;
+            if(prevRow) { par.insertBefore(tableElement, prevRow); if(reNew) reNum(T); } return;
     case 7: const nextRow = tableElement.nextElementSibling;
-    if(nextRow) { par.insertBefore(tableElement, nextRow.nextElementSibling); reNum(T); } return;
+    if(nextRow) { par.insertBefore(tableElement, nextRow.nextElementSibling); if(reNew) reNum(T); } return;
   }
 }
 
@@ -335,20 +322,11 @@ document.getElementById('tableModalInsert').addEventListener('click', (e) => {
   if(val.startsWith('listDash')) {
     closeDlg(e.target);
     restoreSelection();
-    let padLeft = 'padding:0 1em 1em 0;', padRight;
-    if(val == 'listDash') padRight = 'padding:0 0 1em 1em;border-left:.8px solid #000;';
-    else padRight = 'padding:0 0 1em 0;';
+    let t = '<table class="edtTbl">';
+    for(let r = 0; r < rows; r++)
+        t += `<tr><td style="width:2em;padding-right: .6em;">&ndash;</td>
+        <td style="width:100%;${val == 'listDash'?'padding-left: .6em;border-left:.8px solid #000;':''}">${lines?lines[r]:'...'}</td></tr>`;
 
-    let t = '<table>';
-    for(let r = 0; r < rows; r++) {
-        if(r == rows-1) {
-          if(val == 'listDash') padRight = padRight.replace('1em 1em;', '0 1em;');
-          else padRight = padRight.replace('1em 0;', '0 0;');
-          padLeft = 'padding:0 1em 0 0;';
-        }
-        t += `<tr><td style="width:2em;${padLeft}">&ndash;</td>
-        <td style="width:100%;${padRight}">${lines?lines[r]:'...'}</td></tr>`;
-    }
     editorElement.focus();
     document.execCommand('insertHTML', false, t + '</table><br>');
     return;
@@ -358,13 +336,13 @@ document.getElementById('tableModalInsert').addEventListener('click', (e) => {
     closeDlg(e.target);
     restoreSelection();
     const parts = document.getElementById('tableCols').value.split(' '), L = parts.length;
-    let t = '<table>';
+    let t = '<table class="edtTbl">';
+    rows = lines ? Math.ceil(rows / L) : rows;
     for(let r = 0; r < rows; r++) {
       t += '<tr>';
-      let btm1 = '0 1em 1em 0', btm2 = '0 0 1em 0';
-      if(r == rows-1) { btm1 = '0 1em 0 0'; btm2 = '0 0 0 0'; }
       for(let c = 0; c < L; c++) {
-        t += `<td style="width:${parts[c]};padding:${ (c < L-1) ? btm1 : btm2 }">...</td>`;
+        let cnt = lines ? (lines[r*L+c]??'...') : '...';
+        t += `<td style="width:${parts[c]};">${cnt}</td>`;
       }
       t += '</tr>';
     }
@@ -378,10 +356,9 @@ document.getElementById('tableModalInsert').addEventListener('click', (e) => {
     restoreSelection();
 
     const lttr = document.querySelector('dialog input[name="list_lttr"]:checked').value;
-    let lt, btm = ' style="padding-bottom: .8em;"', t = '<table renewable>';
+    let lt, t = '<table class="edtTbl" renewable>';
     for (let r = 0; r < rows; r++) {
 
-      if(r == rows-1) btm = '';
       if(lttr == '1') lt = (r+1).toString();
       else if(lttr == 'A') lt = String.fromCharCode(r + 65);
       else lt = String.fromCharCode(r + 97);
@@ -390,16 +367,16 @@ document.getElementById('tableModalInsert').addEventListener('click', (e) => {
 
       if(val == 'list_1') t += `<tr><td style="width: 40px;">
         <div style="display:inline-block;text-align:center;line-height:2em;width:2em;height:2em;border:.8px solid #000;border-radius:50%;">${lt}</div>
-        </td><td${btm}>${cnt}</td></tr>`;
+        </td><td>${cnt}</td></tr>`;
       else if(val == 'list_A') t += `<tr><td style="width: 40px;">
         <div style="display:inline-block; height:2em; width:2em; line-height:2em; padding-left:.5em; border: .8px solid #000; border-top-right-radius: 50%; border-bottom-right-radius: 50%;">${lt}</div>
-        </td><td${btm}>${cnt}</td></tr>`;
+        </td><td>${cnt}</td></tr>`;
       else if(val == 'list_s') t += `<tr><td style="width: 40px;">
         <div style="display:inline-block;height:30px;aspect-ratio:1;padding:4px 8px;border-top:.8px solid #000;border-left:.8px solid #000;">${lt}</div>
-        </td><td${btm}>${cnt}</td></tr>`;
+        </td><td>${cnt}</td></tr>`;
       else t += `<tr><td style="width: 40px;">
         <div style="display:inline-block;width:1.4em;aspect-ratio:1;padding: 0 6px 6px 0;border-right: .8px solid #000;border-bottom: .8px solid #000;border-bottom-right-radius: 60%;">${lt}</div>
-        </td><td${btm}>${cnt}</td></tr>`;
+        </td><td>${cnt}</td></tr>`;
     }
     editorElement.focus();
     document.execCommand('insertHTML', false, t + '</table><br>');
@@ -410,14 +387,14 @@ document.getElementById('tableModalInsert').addEventListener('click', (e) => {
     closeDlg(e.target);
     restoreSelection();
     const flg = (val == 'twoPanel');
-    let i = 0, t = '<table>';
+    let i = 0, t = '<table class="edtTbl">';
     if(lines) {
       if(rows % 2 == 1) { rows++; lines[rows-1] = '...'; }
       rows /= 2;
     }
     for (let r = 0, i = 0; r < rows; r++, i += 2) {
-      t += `<tr><td style="${flg ? 'border-right: .8px solid #000;' : ''}padding: ${r==0?'0':'1em'} .6em 0 0; width: 50%;">${lines?lines[i]:'...'}</td>
-        <td style="padding: ${r==0?'0':'1em'} 0 0 .6em;">${lines?lines[i+1]:'...'}</td></tr>`;
+      t += `<tr><td style="${flg ? 'border-right: .8px solid #000;' : ''}padding-right: .6em; width: 50%;">${lines?lines[i]:'...'}</td>
+        <td style="padding-left: .6em;">${lines?lines[i+1]:'...'}</td></tr>`;
     }
     editorElement.focus();
     document.execCommand('insertHTML', false, t + '</table><br>');

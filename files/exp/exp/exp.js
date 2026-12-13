@@ -267,8 +267,8 @@ function modTable(elm, flag) {
     case 1: tableElement.after(clone); if(reNew) reNum(T); return;
     case 2: if(T.rows.length < 2) T.remove(); else { tableElement.remove(); if(reNew) reNum(T); } return;
     case 3: T.remove(); return;
-    case 4: T.classList.toggle('brdTbl'); return;
-    case 5: T.classList.toggle('brdTbl'); return;
+    case 4: T.classList.replace('edtTbl', 'brdTbl'); return;
+    case 5: T.classList.replace('brdTbl', 'edtTbl'); return;
     case 6: const prevRow = tableElement.previousElementSibling;
             if(prevRow) { par.insertBefore(tableElement, prevRow); if(reNew) reNum(T); } return;
     case 7: const nextRow = tableElement.nextElementSibling;

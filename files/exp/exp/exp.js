@@ -504,7 +504,7 @@ case 'none':
 
 case 'dock':
   if(img_width == 'lines') im = `height: calc(${document.getElementById('byLines').value*1 - 1}lh - 2px); width:auto;`;
-  const s = `style="display:flex;align-items: flex-end;justify-content: ${img_align == 'none'?'center':img_align};${isBrd?'padding: 0 4px;':''}"`;
+  const s = `style="display:flex;place-content: center ${img_align == 'none'?'center':img_align};${isBrd?'padding: 0 4px;':''}"`;
   t = `<table style="${tb}${algn}${brd}"><tr><td>
   <img src="${srcImg.src}" style="${im}${filter}${rnd}display:block;"/>
   </td></tr><tr><td ${s}>...</td></tr></table>`;
@@ -788,7 +788,9 @@ editorElement.addEventListener('paste', (event) => {
   range.deleteContents();
 
   const fragment = document.createDocumentFragment();
-  const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0);
+  const lines = text.split(/\r?\n/)
+    .filter((line, i, arr) => line.trim().length > 0 || (i > 0 && arr[i - 1].trim().length > 0));  
+  //const lines = text.replace(/[^\S\n]+$/gm, "").replace(/\n{3,}/g, "\n\n").split("\n");
 
   lines.forEach((line, index) => {
     if (index > 0) fragment.appendChild(document.createElement('br'));
